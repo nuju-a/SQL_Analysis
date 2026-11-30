@@ -1,0 +1,85 @@
+
+-- GRADED EXAM QUERY
+SELECT
+* FROM md_water_services.employee
+-- where address like '%Dahabu%'
+;
+
+SELECT
+    count(*) as clean_source,
+    monthname(date) as month_name
+FROM
+    md_water_services.well_pollution
+WHERE 
+    results = 'Clean'
+GROUP BY
+    monthname(date)
+ORDER BY
+    clean_source DESC
+;
+SELECT
+    province_name,
+    COUNT(*) AS records_per_province
+FROM
+    md_water_services.location
+GROUP BY
+    province_name
+;
+SELECT
+   -- COUNT(*) AS employee_record_per_province,
+    COUNT(*) AS employee_record_per_province,
+    province_name
+FROM
+    md_water_services.employee
+GROUP BY
+    province_name
+;
+SELECT
+    COUNT(mdv.assigned_employee_id) as employee,
+    type_of_water_source
+FROM md_water_services.water_source AS mdw
+INNER join
+md_water_services.visits as mdv
+on
+mdv.source_id = mdw.source_id
+GROUP BY
+    type_of_water_source
+;
+
+-- AI generated query
+WITH location_counts AS (
+    SELECT
+        province_name,
+        COUNT(*) AS location_or_source_records
+    FROM
+        md_water_services.location
+    GROUP BY
+        province_name
+),
+employee_counts AS (
+    SELECT
+        province_name,
+        COUNT(*) AS employee_count
+    FROM
+        md_water_services.employee
+    GROUP BY
+        province_name
+)
+SELECT
+    COALESCE(l.province_name, e.province_name) AS province_name,
+    COALESCE(l.location_or_source_records, 0) AS location_or_source_records,
+    COALESCE(e.employee_count, 0) AS employee_count
+FROM
+    location_counts AS l
+LEFT JOIN
+    employee_counts AS e
+    ON l.province_name = e.province_name
+ORDER BY
+    location_or_source_records DESC;
+-- ends AI query
+SELECT
+datediff(MAX(time_of_record),MIN(time_of_record)) AS difference
+FROM
+    md_water_services.visits
+WHERE location_id = 'AkRu04611'
+;
